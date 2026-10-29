@@ -1,110 +1,189 @@
-<a href="https://demo-nextjs-with-supabase.vercel.app/">
-  <img alt="Next.js and Supabase Starter Kit - the fastest way to build apps with Next.js and Supabase" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
-  <h1 align="center">Next.js and Supabase Starter Kit</h1>
-</a>
+# RoomieHub 🏠
 
-<p align="center">
- The fastest way to build apps with Next.js and Supabase
-</p>
+> CS409 Fall 2026 Final Project — a web app that helps roommates manage chores, shared shopping lists, and expenses together.
 
-<p align="center">
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#demo"><strong>Demo</strong></a> ·
-  <a href="#deploy-to-vercel"><strong>Deploy to Vercel</strong></a> ·
-  <a href="#clone-and-run-locally"><strong>Clone and run locally</strong></a> ·
-  <a href="#feedback-and-issues"><strong>Feedback and issues</strong></a>
-  <a href="#more-supabase-examples"><strong>More Examples</strong></a>
-</p>
-<br/>
+## Tech Stack
 
-## Features
+| Part | Technology |
+|---|---|
+| Frontend | Next.js (App Router), React, TypeScript, Tailwind CSS, shadcn/ui |
+| Backend | Next.js API Route Handlers |
+| Database | Supabase (PostgreSQL) |
+| Auth | Supabase Auth |
+| Deployment | Vercel + Supabase |
 
-- Works across the entire [Next.js](https://nextjs.org) stack
-  - App Router
-  - Pages Router
-  - Proxy
-  - Client
-  - Server
-  - It just works!
-- supabase-ssr. A package to configure Supabase Auth to use cookies
-- Password-based authentication block installed via the [Supabase UI Library](https://supabase.com/ui/docs/nextjs/password-based-auth)
-- Styling with [Tailwind CSS](https://tailwindcss.com)
-- Components with [shadcn/ui](https://ui.shadcn.com/)
-- Optional deployment with [Supabase Vercel Integration and Vercel deploy](#deploy-your-own)
-  - Environment variables automatically assigned to Vercel project
+This project is based on Supabase's official Next.js starter (`with-supabase`), which comes with sign-up/login and cookie-based sessions already set up.
 
-## Demo
+## Team
 
-You can view a fully working demo at [demo-nextjs-with-supabase.vercel.app](https://demo-nextjs-with-supabase.vercel.app/).
+| Member | Responsibilities |
+|---|---|
+| Christine Liou | UI/UX, dashboard, navigation, reusable components, responsive design |
+| Yuhan Wu | Authentication, household creation & joining, invitation codes, access control |
+| Hsin-Yi Lu | Chore management |
+| Carleano Chang | Shared shopping list |
+| Shuyu Cai | Expense tracking & splitting, database integration |
 
-## Deploy to Vercel
+---
 
-Vercel deployment will guide you through creating a Supabase account and project.
+## 🚀 First-Time Setup (do these in order)
 
-After installation of the Supabase integration, all relevant environment variables will be assigned to the project so the deployment is fully functioning.
+### 0. Prerequisites
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&project-name=nextjs-with-supabase&repository-name=nextjs-with-supabase&demo-title=nextjs-with-supabase&demo-description=This+starter+configures+Supabase+Auth+to+use+cookies%2C+making+the+user%27s+session+available+throughout+the+entire+Next.js+app+-+Client+Components%2C+Server+Components%2C+Route+Handlers%2C+Server+Actions+and+Middleware.&demo-url=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2F&external-id=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&demo-image=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2Fopengraph-image.png)
+- [Node.js](https://nodejs.org/) **v20 or later** (check with `node -v`)
+- [Git](https://git-scm.com/)
+- [VS Code](https://code.visualstudio.com/) recommended
 
-The above will also clone the Starter kit to your GitHub, you can clone that locally and develop locally.
+### 1. Accept the invitations
 
-If you wish to just develop locally and not deploy to Vercel, [follow the steps below](#clone-and-run-locally).
+Check your email and accept both invitations:
 
-## Clone and run locally
+- **GitHub**: collaborator invite to `Abysssigher/roomiehub`
+- **Supabase**: member invite to the `RoomieHub` organization
 
-1. You'll first need a Supabase project which can be made [via the Supabase dashboard](https://database.new)
+> After accepting the Supabase invite, you'll see the `roomiehub` project in the [Supabase Dashboard](https://supabase.com/dashboard), where you can browse tables and users and run SQL.
 
-2. Create a Next.js app using the Supabase Starter template npx command
+### 2. Clone the repo
 
-   ```bash
-   npx create-next-app --example with-supabase with-supabase-app
-   ```
+`cd` into the folder where you want the project (**avoid OneDrive / iCloud synced folders, and paths with spaces or non-ASCII characters**), then run:
 
-   ```bash
-   yarn create next-app --example with-supabase with-supabase-app
-   ```
-
-   ```bash
-   pnpm create next-app --example with-supabase with-supabase-app
-   ```
-
-3. Use `cd` to change into the app's directory
-
-   ```bash
-   cd with-supabase-app
-   ```
-
-4. Rename `.env.example` to `.env.local` and update the following:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=[INSERT SUPABASE PROJECT URL]
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=[INSERT SUPABASE PROJECT API PUBLISHABLE OR ANON KEY]
+```bash
+git clone https://github.com/Abysssigher/roomiehub.git
+cd roomiehub
 ```
 
-> [!NOTE]
-> This example uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which refers to Supabase's new **publishable** key format.
-> Both legacy **anon** keys and new **publishable** keys can be used with this variable name during the transition period. Supabase's dashboard may show `NEXT_PUBLIC_SUPABASE_ANON_KEY`; its value can be used in this example.
-> See the [full announcement](https://github.com/orgs/supabase/discussions/29260) for more information.
+### 3. Install dependencies
 
-Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` can be found in [your Supabase project's API settings](https://supabase.com/dashboard/project/_?showConnect=true)
+```bash
+npm install
+```
 
-5. You can now run the Next.js local development server:
+Warnings about deprecated packages or install scripts can be ignored.
 
-   ```bash
-   npm run dev
-   ```
+### 4. Set up environment variables
 
-   The starter kit should now be running on [localhost:3000](http://localhost:3000/).
+Copy the example env file:
 
-6. This template comes with the default shadcn/ui style initialized. If you instead want other ui.shadcn styles, delete `components.json` and [re-install shadcn/ui](https://ui.shadcn.com/docs/installation/next)
+```bash
+# Mac / Linux / Git Bash
+cp .env.example .env.local
 
-> Check out [the docs for Local Development](https://supabase.com/docs/guides/getting-started/local-development) to also run Supabase locally.
+# Windows cmd
+copy .env.example .env.local
+```
 
-## Feedback and issues
+Open `.env.local` and replace its contents with **the two lines Yuhan sent you privately**:
 
-Please file feedback and issues over on the [Supabase GitHub org](https://github.com/supabase/supabase/issues/new/choose).
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxx
+```
 
-## More Supabase examples
+> ⚠️ `.env.local` is **not** committed to GitHub (it's in `.gitignore`). Never paste keys into the group chat or into code.
 
-- [Next.js Subscription Payments Starter](https://github.com/vercel/nextjs-subscription-payments)
-- [Cookie-based Auth and the Next.js 13 App Router (free course)](https://youtube.com/playlist?list=PL5S4mPUpp4OtMhpnp93EFSo42iQ40XjbF)
-- [Supabase Auth and the Next.js App Router](https://github.com/supabase/supabase/tree/master/examples/auth/nextjs)
+### 5. Start the dev server
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). If you see the Supabase + Next.js welcome page with a "Sign up your first user" prompt, you're connected.
+
+### 6. Create a test account
+
+1. Click **Sign up** (top right) and register any account. Email confirmation is turned off during development, so **you don't need a real email** (e.g. `yourname-test@test.com`).
+2. You'll see a "Check your email to confirm" page — **ignore it**, it's a static page from the template.
+3. Click **Sign in** and log in. If you can reach the protected page, everything works ✅
+
+---
+
+## 📁 Project Structure (template default)
+
+```
+app/                 # Pages and routes (App Router)
+  auth/              # Login, sign-up, etc. (from the template)
+  protected/         # Example page that requires login
+components/          # React components
+  ui/                # shadcn/ui components
+lib/
+  supabase/          # Supabase clients (browser / server)
+proxy.ts             # Refreshes the auth session on each request
+```
+
+> Where each feature's pages and APIs live will be agreed on once the skeleton is finalized; this section will be updated then.
+
+---
+
+## 🗄️ Database Notes (important!)
+
+### RLS is enabled on new tables by default
+
+This project has **automatic RLS** turned on: every new table automatically has Row Level Security enabled.
+
+**This means that until a table has RLS policies, every query on it returns an empty array `[]` — with no error.**
+
+If you insert data and can't read it back, or your queries always come back empty, **first check whether the table has a policy**.
+
+Household-based access policies are being designed by Yuhan; a template will be shared so everyone can apply it to their own tables.
+
+### Save your SQL
+
+When you create or alter tables in the Supabase SQL Editor, **also save the SQL to the repo** (e.g. `supabase/migrations/<date>_<description>.sql`) so the schema is tracked and can be rebuilt.
+
+### Key safety
+
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is a public key meant for the frontend — safe to use.
+- The **secret / service_role key** in the Supabase dashboard bypasses all permissions. **Never put it in frontend code, commit it, or share screenshots of it.**
+
+---
+
+## 🌿 Git Workflow
+
+```bash
+# Before starting work, sync the latest main
+git checkout main
+git pull
+
+# Create your feature branch
+git checkout -b feature/chores
+
+# Commit and push your work
+git add .
+git commit -m "Add chore list page"
+git push -u origin feature/chores
+```
+
+Then open a **Pull Request** on GitHub to merge into `main`.
+
+- **Don't push directly to `main`**
+- Pull the latest `main` before merging to reduce conflicts
+- Branch naming: `feature/xxx`, `fix/xxx`
+
+---
+
+## ❓ Troubleshooting
+
+**Page says Supabase environment variables are missing**
+→ Check that `.env.local` exists and the variable names are spelled correctly, then **restart** `npm run dev`.
+
+**`Port 3000 is in use`**
+→ Another dev server is running. Stop it, or use the alternate port shown.
+
+**"Email not confirmed" when signing in**
+→ Let Yuhan know so the Supabase email confirmation setting can be checked.
+
+**Queries always return empty**
+→ Most likely RLS — see "Database Notes" above.
+
+**Stopping the dev server**
+→ Press `Ctrl + C` in the terminal.
+
+---
+
+## 📚 References
+
+- [Next.js docs](https://nextjs.org/docs)
+- [Supabase + Next.js guide](https://supabase.com/docs/guides/auth/quickstarts/nextjs)
+- [Supabase RLS docs](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- [shadcn/ui components](https://ui.shadcn.com/)
+- [Original template README](https://github.com/vercel/next.js/tree/canary/examples/with-supabase)
