@@ -87,30 +87,40 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxx
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). If you see the Supabase + Next.js welcome page with a "Sign up your first user" prompt, you're connected.
+Open [http://localhost:3000](http://localhost:3000). You should be sent to the RoomieHub login page.
 
 ### 6. Create a test account
 
-1. Click **Sign up** (top right) and register any account. Email confirmation is turned off during development, so **you don't need a real email** (e.g. `yourname-test@test.com`).
-2. You'll see a "Check your email to confirm" page — **ignore it**, it's a static page from the template.
-3. Click **Sign in** and log in. If you can reach the protected page, everything works ✅
+1. Click **Create an account** and register. Email confirmation is turned off during development, so **you don't need a real email** (e.g. `yourname-test@test.com`).
+2. You'll go straight to **create a household or join one with an invite code** — after that you land on the dashboard ✅
 
 ---
 
-## 📁 Project Structure (template default)
+## 📁 Project Structure
 
 ```
-app/                 # Pages and routes (App Router)
-  auth/              # Login, sign-up, etc. (from the template)
-  protected/         # Example page that requires login
-components/          # React components
-  ui/                # shadcn/ui components
+app/
+  (app)/               # Logged-in pages with sidebar + header (needs a household)
+    dashboard/         # Christine
+    household/         # Household settings (Yuhan)
+    chores/ shopping/ expenses/   # ← add your feature pages here
+  api/
+    me/ profile/ households/      # Auth & household API (Yuhan)
+    chores/ shopping/ expenses/   # ← add your feature APIs here
+  auth/                # Login, sign-up, password reset, OAuth callback
+  onboarding/          # Create or join a household
+components/
+  layout/              # Sidebar, header
+  auth/  household/    # Auth & household UI
+  ui/                  # shadcn/ui components
 lib/
-  supabase/          # Supabase clients (browser / server)
-proxy.ts             # Refreshes the auth session on each request
+  auth/                # getCurrentUser(), requireHousehold(), types
+  api/http.ts          # apiError(), dbError(), readJson()
+  supabase/            # Supabase clients (browser / server / proxy)
+supabase/migrations/   # SQL for every table — keep yours here too
+docs/AUTH_CONTRACT.md  # How to use auth + write RLS for your tables ← read this
+proxy.ts               # Session refresh + login redirects
 ```
-
-> Where each feature's pages and APIs live will be agreed on once the skeleton is finalized; this section will be updated then.
 
 ---
 
@@ -124,7 +134,7 @@ This project has **automatic RLS** turned on: every new table automatically has 
 
 If you insert data and can't read it back, or your queries always come back empty, **first check whether the table has a policy**.
 
-Household-based access policies are being designed by Yuhan; a template will be shared so everyone can apply it to their own tables.
+**Copy the RLS template in [`docs/AUTH_CONTRACT.md`](docs/AUTH_CONTRACT.md#2-your-tables-copy-this-template)** for every table you create.
 
 ### Save your SQL
 
