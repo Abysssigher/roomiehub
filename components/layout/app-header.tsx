@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -15,7 +15,10 @@ import {
   Wallet,
   Settings2,
   ChevronDown,
+  LogOut,
 } from "lucide-react";
+
+import { LogoutButton } from "@/components/logout-button";
 
 const links = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -25,7 +28,15 @@ const links = [
   { label: "Household", href: "/household", icon: Settings2 },
 ];
 
-export function AppHeader() {
+export function AppHeader({
+  householdName,
+  userName,
+  userEmail,
+}: {
+  householdName: string;
+  userName: string;
+  userEmail: string;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
 
@@ -50,17 +61,14 @@ export function AppHeader() {
 
             <h2 className="flex items-center gap-2 text-lg font-bold text-[#2e4734]">
               <House size={18} className="text-[#6d9674]" />
-              Our Happy Home
-              <ChevronDown size={16} className="text-[#91a494]" />
+              <span className="max-w-[45vw] truncate sm:max-w-xs">
+                {householdName}
+              </span>
             </h2>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="hidden rounded-full bg-[#eef5e9] px-4 py-2 text-xs font-semibold text-[#52765a] sm:block">
-            Demo Workspace
-          </span>
-
           <span
             aria-label="Notifications preview"
             className="flex size-10 items-center justify-center rounded-full border border-[#e7ebe4] text-[#607565]"
@@ -68,12 +76,7 @@ export function AppHeader() {
             <Bell size={19} />
           </span>
 
-          <div
-            aria-label="Demo user"
-            className="flex size-10 items-center justify-center rounded-full bg-[#dcebd8] text-sm font-bold text-[#45674d]"
-          >
-            U
-          </div>
+          <UserMenu userName={userName} userEmail={userEmail} />
         </div>
       </div>
 
@@ -104,5 +107,71 @@ export function AppHeader() {
         </nav>
       )}
     </header>
+  );
+}
+
+function UserMenu({ userName, userEmail }: { userName: string; userEmail: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const initial = userName.trim().charAt(0).toUpperCase() || "U";
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-label="Account menu"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex items-center gap-1 rounded-full p-0.5 transition hover:bg-[#edf2eb]"
+      >
+        <span className="flex size-10 items-center justify-center rounded-full bg-[#dcebd8] text-sm font-bold text-[#45674d]">
+          {initial}
+        </span>
+        <ChevronDown size={15} className="hidden text-[#91a494] sm:block" />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 top-12 z-40 w-64 overflow-hidden rounded-2xl border border-[#e9ede5] bg-white shadow-lg"
+        >
+          <div className="border-b border-[#f0f2ec] px-4 py-3">
+            <p className="truncate text-sm font-semibold text-[#2e4734]">{userName}</p>
+            <p className="truncate text-xs text-[#8a9489]">{userEmail}</p>
+          </div>
+          <Link
+            href="/household"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-3 px-4 py-3 text-sm text-[#4f6354] hover:bg-[#f4f6f1]"
+          >
+            <Settings2 size={17} />
+            Household settings
+          </Link>
+          <LogoutButton className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-[#b5473a] hover:bg-[#fdf3f1]">
+            <LogOut size={17} />
+            Log out
+          </LogoutButton>
+        </div>
+      )}
+    </div>
   );
 }

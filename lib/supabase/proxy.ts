@@ -47,16 +47,39 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
 
-  if (
-    request.nextUrl.pathname !== "/" &&
-    !user &&
-    !request.nextUrl.pathname.startsWith("/login") &&
-    !request.nextUrl.pathname.startsWith("/auth")
-  ) {
-    // no user, potentially respond by redirecting the user to the login page
+  const path = request.nextUrl.pathname;
+
+  // Helper: redirect while keeping any refreshed auth cookies.
+  const redirectTo = (pathname: string) => {
     const url = request.nextUrl.clone();
-    url.pathname = "/auth/login";
-    return NextResponse.redirect(url);
+    url.pathname = pathname;
+    url.search = "";
+    const response = NextResponse.redirect(url);
+    supabaseResponse.cookies
+      .getAll()
+      .forEach((cookie) => response.cookies.set(cookie));
+    return response;
+  };
+
+  // API routes answer with JSON 401s themselves (see lib/auth/guards.ts).
+  if (path.startsWith("/api")) {
+    return supabaseResponse;
+  }
+
+  // "/" → the app if logged in, otherwise the login page.
+  if (path === "/") {
+    return redirectTo(user ? "/dashboard" : "/auth/login");
+  }
+
+  // Logged-in users don't need the login / sign-up pages.
+  if (user && (path === "/auth/login" || path === "/auth/sign-up")) {
+    return redirectTo("/dashboard");
+  }
+
+  // Everything outside /auth requires a login.
+  // (Whether the user has a household is checked in app/(app)/layout.tsx.)
+  if (!user && !path.startsWith("/auth")) {
+    return redirectTo("/auth/login");
   }
 
   // IMPORTANT: You *must* return the supabaseResponse object as it is.

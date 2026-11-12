@@ -1,17 +1,29 @@
 "use client";
 
-import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 
-export function LogoutButton() {
-  const router = useRouter();
+import { createClient } from "@/lib/supabase/client";
+
+export function LogoutButton({
+  className,
+  children = "Log out",
+}: {
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  const [isLoading, setIsLoading] = useState(false);
 
   const logout = async () => {
+    setIsLoading(true);
     const supabase = createClient();
     await supabase.auth.signOut();
-    router.push("/auth/login");
+    // Full page load so no logged-in page stays in the client cache.
+    window.location.assign("/auth/login");
   };
 
-  return <Button onClick={logout}>Logout</Button>;
+  return (
+    <button type="button" onClick={logout} disabled={isLoading} className={className}>
+      {isLoading ? "Logging out…" : children}
+    </button>
+  );
 }
