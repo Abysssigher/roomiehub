@@ -12,7 +12,7 @@ One Supabase project, one schema (proposal §4). Owner: Shuyu Cai (M5). Every ch
 | `20261112010000_expenses.sql` | Shuyu (M5) | `expenses`, `expense_shares`, `settlements`, expense RPCs, `get_household_balances()` | ✅ |
 | `20261112020000_chores_shopping.sql` | Shuyu (M5): schema only | `chores`, `shopping_items` (proposal §4.1 columns + `created_by`) | ✅ |
 | `20261112030000_harden_auth_privileges.sql` | Shuyu (M5), review: Yuhan | Resets grants on the auth tables (removes TRUNCATE etc.) | ✅ |
-| `20261112040000_dashboard_activity.sql` | Shuyu (M5) | `completed_at/by`, `purchased_at/by`, unassign-on-leave trigger, `get_dashboard_summary()`, `get_recent_activity()` | ⏳ |
+| `20261112040000_dashboard_activity.sql` | Shuyu (M5) | `completed_at/by`, `purchased_at/by`, unassign-on-leave trigger, `get_dashboard_summary()`, `get_recent_activity()` | ✅ |
 
 Every file is safe to re-run. **Never edit a migration that teammates have already run** — add a new file named `YYYYMMDDHHMMSS_<what>.sql`.
 

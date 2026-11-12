@@ -103,7 +103,7 @@ npx tsc --noEmit && npm run lint && npm run test:db && npm run db:types -- --che
 
 | Feature | Status | Next step |
 |---|---|---|
-| Database | all tables done; `000000`–`030000` live on Supabase, **`040000` (dashboard/activity) not yet run** | Shuyu: run `040000` after review; keep database.md and `types/database.ts` current |
+| Database | **complete and live on Supabase** (`000000`–`040000` all run), tested locally (`npm run test:db`) and end-to-end | Shuyu: keep database.md and `types/database.ts` current |
 | Auth & household | built, PR pending | merge `feature/auth-household` first; everything builds on it. `/household` still logs the Suspense warning (layout wraps the whole shell) |
 | Expenses | built + tested end-to-end (`features/expenses`) | review & merge `feature/expenses` |
 | Chores | **table, RLS, completion tracking ready**; no UI | M3: page + client view per §4, recipes in database.md §5; export `getUpcomingChores()` for the dashboard |
