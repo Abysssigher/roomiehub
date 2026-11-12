@@ -5,7 +5,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test:db": "node supabase/tests/run.mjs"
+    "test:db": "node supabase/tests/run.mjs",
+    "db:types": "node supabase/scripts/gen-types.mjs"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.3.1",

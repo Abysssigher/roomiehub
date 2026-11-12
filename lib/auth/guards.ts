@@ -17,19 +17,20 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { apiError } from "@/lib/api/http";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import type { CurrentUser } from "@/lib/auth/types";
+import type { Database } from "@/types/database";
 import { createClient } from "@/lib/supabase/server";
 
 type Fail = { ok: false; response: NextResponse };
 
 type UserContext = {
   ok: true;
-  supabase: SupabaseClient;
+  supabase: SupabaseClient<Database>;
   user: CurrentUser;
 };
 
 type HouseholdContext = {
   ok: true;
-  supabase: SupabaseClient;
+  supabase: SupabaseClient<Database>;
   user: CurrentUser & { householdId: string; household: NonNullable<CurrentUser["household"]> };
 };
 

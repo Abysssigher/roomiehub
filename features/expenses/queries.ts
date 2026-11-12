@@ -2,12 +2,11 @@
 // Handlers, never from a "use client" file. RLS limits every query to the
 // logged-in user's household, so none of these take a household id.
 //
-// Dashboard: use getMyBalanceCents() and getMonthlySpendingCents() —
-// please don't recompute balances yourself.
+// Dashboard numbers (my balance, monthly spending) come from
+// getDashboardSummary() in lib/db/dashboard.ts — don't recompute balances.
 
 import { cache } from "react";
 
-import { getCurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import type {
   Expense,
@@ -122,28 +121,3 @@ export const getBalances = cache(async (): Promise<MemberBalance[]> => {
     netCents: Number(r.net_cents),
   }));
 });
-
-/** The logged-in user's net balance: > 0 they're owed, < 0 they owe. */
-export async function getMyBalanceCents(): Promise<number> {
-  const user = await getCurrentUser();
-  if (!user) return 0;
-  const balances = await getBalances();
-  return balances.find((b) => b.userId === user.id)?.netCents ?? 0;
-}
-
-/** Total of all household expenses created this calendar month (UTC). */
-export async function getMonthlySpendingCents(): Promise<number> {
-  const now = new Date();
-  const monthStart = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
-  );
-
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("expenses")
-    .select("amount_cents")
-    .gte("created_at", monthStart.toISOString())
-    .returns<{ amount_cents: number }[]>();
-  if (error) throw error;
-  return (data ?? []).reduce((sum, r) => sum + r.amount_cents, 0);
-}
