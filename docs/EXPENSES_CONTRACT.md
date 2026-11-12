@@ -16,16 +16,18 @@ Run the migrations in order — see [DATABASE.md](./DATABASE.md). Test locally w
 
 ## For the Dashboard (Member 1)
 
-Server Components only. Please use these instead of recomputing balances:
+Don't recompute balances. Use the dashboard summary (one call for every card):
 
 ```tsx
+import { getDashboardSummary } from "@/lib/db/dashboard";
 import { formatCents } from "@/features/expenses/money";
-import { getMyBalanceCents, getMonthlySpendingCents, getExpenses } from "@/features/expenses/queries";
 
-const myBalance = await getMyBalanceCents();       // e.g. -2500 → "You owe $25.00"
-const monthTotal = await getMonthlySpendingCents(); // this calendar month (UTC)
-const recent = (await getExpenses()).slice(0, 3);   // newest first
+const { expenses } = await getDashboardSummary();
+expenses.myNetCents      // e.g. -2500 → "You owe $25.00"
+expenses.thisMonthCents  // vs expenses.lastMonthCents (Chicago calendar months)
 ```
+
+For a list of recent expenses: `(await getExpenses()).slice(0, 3)` from `@/features/expenses/queries`.
 
 ## Endpoints
 
