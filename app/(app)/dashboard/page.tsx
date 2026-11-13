@@ -388,7 +388,7 @@ export default function DashboardPage() {
 
           <div className="mt-6 rounded-xl bg-white/70 p-4">
             <p className="text-xs font-medium text-[#829786]">
-              This month's shared spending
+              This month&apos;s shared spending
             </p>
 
             <div className="mt-2 flex items-center gap-2">
