@@ -107,6 +107,6 @@ npx tsc --noEmit && npm run lint && npm run test:db && npm run db:types -- --che
 | Auth & household | built, PR pending | merge `feature/auth-household` first; everything builds on it. `/household` still logs the Suspense warning (layout wraps the whole shell) |
 | Expenses | built + tested end-to-end (`features/expenses`) | review & merge `feature/expenses` |
 | Chores | **table, RLS, completion tracking ready**; no UI | M3: page + client view per §4, recipes in database.md §5; export `getUpcomingChores()` for the dashboard |
-| Shopping list | **table, RLS, purchase tracking ready**; no UI | M4: same shape; export `getNeededItems()` for the dashboard |
+| Shopping list | **page + CRUD implemented**, live multi-account sharing/isolation checks passed (see `features/shopping/VALIDATION.md`); `getNeededItems(limit)` ready | M1: import the helper for the dashboard preview (see `features/shopping/README.md`); M4: PR review |
 | Dashboard | mock data | M1: replace mocks with `getDashboardSummary()` + `getRecentActivity()` (database.md §5 Dashboard), then the chores/shopping helpers for the lists |
 | Deployment | not started | connect the repo to Vercel, add the env vars, and add the Vercel URL to Supabase Auth redirect URLs |
