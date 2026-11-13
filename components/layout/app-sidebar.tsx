@@ -24,7 +24,7 @@ export function AppSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden min-h-screen w-64 shrink-0 flex-col border-r border-[#e7e9e1] bg-white px-4 py-7 md:flex">
+    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-[#e7e9e1] bg-white px-4 py-7 md:flex">
       <Link
         href="/dashboard"
         className="mb-12 flex items-center gap-3 px-3"
