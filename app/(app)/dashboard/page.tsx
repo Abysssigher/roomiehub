@@ -1,114 +1,98 @@
 
+import { Suspense } from "react";
 import Link from "next/link";
-
 import {
   ArrowRight,
   CalendarDays,
-  CheckCircle2,
-  Circle,
   Clock3,
+  ListTodo,
   Plus,
+  ReceiptText,
   ShoppingBasket,
   Sparkles,
   Users,
   Wallet,
-  ListTodo,
-  TrendingUp,
-  ReceiptText,
 } from "lucide-react";
 
-// Temporary mock data.
-// Other team members will connect live Supabase data later.
+import {
+  getDashboardSummary,
+  getRecentActivity,
+  type Activity,
+} from "@/lib/db/dashboard";
 
-const chores = [
-  {
-    title: "Take out the trash",
-    assignee: "Alex",
-    due: "Today",
-    done: false,
-  },
-  {
-    title: "Clean the kitchen",
-    assignee: "Sam",
-    due: "Tomorrow",
-    done: false,
-  },
-  {
-    title: "Water the plants",
-    assignee: "You",
-    due: "Friday",
-    done: true,
-  },
-];
+// Convert cents to US dollars.
+function money(cents: number) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(cents / 100);
+}
 
-const shopping = [
-  {
-    name: "Milk",
-    category: "Groceries",
-    purchased: false,
-  },
-  {
-    name: "Eggs",
-    category: "Groceries",
-    purchased: false,
-  },
-  {
-    name: "Dish soap",
-    category: "Supplies",
-    purchased: true,
-  },
-];
+// Format the activity timestamp using Chicago time.
+function activityTime(timestamp: string) {
+  const date = new Date(timestamp);
 
-const activities = [
-  {
-    text: "Alex added a new chore",
-    time: "2 hours ago",
-  },
-  {
-    text: "Sam updated the shopping list",
-    time: "Yesterday",
-  },
-  {
-    text: "A shared expense was recorded",
-    time: "2 days ago",
-  },
-];
+  if (Number.isNaN(date.getTime())) {
+    return "Recently";
+  }
 
-const cards = [
-  {
-    label: "Pending Chores",
-    value: "4",
-    detail: "2 due this week",
-    icon: ListTodo,
-    bg: "bg-[#eaf1e7]",
-    fg: "text-[#56805e]",
-  },
-  {
-    label: "Shopping Items",
-    value: "7",
-    detail: "3 still needed",
-    icon: ShoppingBasket,
-    bg: "bg-[#fff0df]",
-    fg: "text-[#c38a4e]",
-  },
-  {
-    label: "My Balance",
-    value: "-$25.00",
-    detail: "You owe the household",
-    icon: Wallet,
-    bg: "bg-[#f2eafa]",
-    fg: "text-[#9670b1]",
-  },
-  {
-    label: "Housemates",
-    value: "4",
-    detail: "Sharing this home",
-    icon: Users,
-    bg: "bg-[#e8f1fa]",
-    fg: "text-[#668db4]",
-  },
-];
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "America/Chicago",
+  }).format(date);
+}
 
+// Convert activity types into readable descriptions.
+function activityDescription(activity: Activity) {
+  const subject = activity.subject;
+
+  switch (activity.kind) {
+    case "member_joined":
+      return "A housemate joined the household";
+
+    case "chore_added":
+      return subject
+        ? `Chore added: ${subject}`
+        : "A chore was added";
+
+    case "chore_completed":
+      return subject
+        ? `Chore completed: ${subject}`
+        : "A chore was completed";
+
+    case "item_added":
+      return subject
+        ? `Shopping item added: ${subject}`
+        : "A shopping item was added";
+
+    case "item_purchased":
+      return subject
+        ? `Purchased: ${subject}`
+        : "A shopping item was purchased";
+
+    case "expense_added":
+      return subject
+        ? `Expense added: ${subject}${
+            activity.amountCents !== null
+              ? ` (${money(activity.amountCents)})`
+              : ""
+          }`
+        : "A shared expense was added";
+
+    case "payment_recorded":
+      return activity.amountCents !== null
+        ? `Payment recorded: ${money(activity.amountCents)}`
+        : "A payment was recorded";
+
+    default:
+      return "Household activity updated";
+  }
+}
+
+// Reusable section heading.
 function SectionTitle({
   title,
   href,
@@ -133,10 +117,102 @@ function SectionTitle({
   );
 }
 
+// Page entry point.
+// Suspense allows dynamic Supabase data to stream separately.
 export default function DashboardPage() {
   return (
-    <div className="space-y-8">
+    <Suspense fallback={<DashboardLoading />}>
+      <DashboardContent />
+    </Suspense>
+  );
+}
 
+// Loading skeleton displayed while fetching dashboard data.
+function DashboardLoading() {
+  return (
+    <div
+      className="space-y-8 animate-pulse"
+      role="status"
+      aria-label="Loading dashboard"
+    >
+      <div className="h-64 rounded-3xl bg-[#e8f0e3]" />
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[1, 2, 3, 4].map((item) => (
+          <div
+            key={item}
+            className="h-40 rounded-2xl border border-[#edf0e9] bg-white"
+          />
+        ))}
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <div className="h-64 rounded-2xl bg-white" />
+        <div className="h-64 rounded-2xl bg-white" />
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-3">
+        <div className="h-56 rounded-2xl bg-white xl:col-span-2" />
+        <div className="h-56 rounded-2xl bg-[#eaf0e5]" />
+      </div>
+
+      <span className="sr-only">Loading dashboard data...</span>
+    </div>
+  );
+}
+
+// Server Component that fetches real Supabase data.
+async function DashboardContent() {
+  const [summary, recentActivity] = await Promise.all([
+    getDashboardSummary(),
+    getRecentActivity(8),
+  ]);
+
+  const balance = summary.expenses.myNetCents;
+
+  // Build cards from live Supabase data.
+  const cards = [
+    {
+      label: "Pending Chores",
+      value: String(summary.chores.pending),
+      detail: `${summary.chores.dueThisWeek} due this week`,
+      icon: ListTodo,
+      bg: "bg-[#eaf1e7]",
+      fg: "text-[#56805e]",
+    },
+    {
+      label: "Shopping Items",
+      value: String(summary.shopping.total),
+      detail: `${summary.shopping.needed} still needed`,
+      icon: ShoppingBasket,
+      bg: "bg-[#fff0df]",
+      fg: "text-[#c38a4e]",
+    },
+    {
+      label: "My Balance",
+      value: money(balance),
+      detail:
+        balance > 0
+          ? "Housemates owe you"
+          : balance < 0
+            ? "You owe housemates"
+            : "All settled up",
+      icon: Wallet,
+      bg: "bg-[#f2eafa]",
+      fg: "text-[#9670b1]",
+    },
+    {
+      label: "Housemates",
+      value: String(summary.memberCount),
+      detail: "Members sharing this home",
+      icon: Users,
+      bg: "bg-[#e8f1fa]",
+      fg: "text-[#668db4]",
+    },
+  ];
+
+  return (
+    <div className="space-y-8">
       {/* Welcome Banner */}
       <section className="relative overflow-hidden rounded-3xl bg-[#e8f0e3] p-7 md:p-10">
         <div className="relative z-10 max-w-xl">
@@ -148,6 +224,10 @@ export default function DashboardPage() {
           <h1 className="text-3xl font-bold tracking-tight text-[#2f4936] md:text-4xl">
             Welcome home! 🌿
           </h1>
+
+          <p className="mt-3 text-lg font-semibold text-[#45684b]">
+            {summary.household.name}
+          </p>
 
           <p className="mt-4 max-w-lg leading-7 text-[#607465]">
             A happy home starts with teamwork. Stay on top of
@@ -188,14 +268,7 @@ export default function DashboardPage() {
       {/* Summary Cards */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map(
-          ({
-            label,
-            value,
-            detail,
-            icon: Icon,
-            bg,
-            fg,
-          }) => (
+          ({ label, value, detail, icon: Icon, bg, fg }) => (
             <div
               key={label}
               className="rounded-2xl border border-[#edf0e9] bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
@@ -222,119 +295,95 @@ export default function DashboardPage() {
         )}
       </section>
 
-      {/* Chores and Shopping */}
+      {/* Chores and Shopping Overview */}
       <section className="grid gap-6 xl:grid-cols-2">
-
-        {/* Upcoming Chores */}
+        {/* Chores Overview */}
         <div className="rounded-2xl border border-[#edf0e9] bg-white p-6 shadow-sm">
           <SectionTitle
-            title="Upcoming Chores"
+            title="Chores Overview"
             href="/chores"
           />
 
-          <div className="space-y-3">
-            {chores.map((chore) => (
-              <div
-                key={chore.title}
-                className="flex items-center gap-3 rounded-xl bg-[#f8faf6] p-4"
-              >
-                {chore.done ? (
-                  <CheckCircle2
-                    size={21}
-                    className="shrink-0 text-[#6c9b73]"
-                  />
-                ) : (
-                  <Circle
-                    size={21}
-                    className="shrink-0 text-[#b2bfb1]"
-                  />
-                )}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-xl bg-[#f8faf6] p-4">
+              <p className="text-xs text-[#7c8e80]">
+                Due this week
+              </p>
+              <p className="mt-2 text-2xl font-bold text-[#334739]">
+                {summary.chores.dueThisWeek}
+              </p>
+            </div>
 
-                <div className="min-w-0 flex-1">
-                  <p
-                    className={`text-sm font-semibold ${
-                      chore.done
-                        ? "text-[#9ba79c] line-through"
-                        : "text-[#334739]"
-                    }`}
-                  >
-                    {chore.title}
-                  </p>
+            <div className="rounded-xl bg-[#f8faf6] p-4">
+              <p className="text-xs text-[#7c8e80]">
+                Assigned to me
+              </p>
+              <p className="mt-2 text-2xl font-bold text-[#334739]">
+                {summary.chores.mine}
+              </p>
+            </div>
 
-                  <p className="mt-1 text-xs text-[#93a096]">
-                    Assigned to {chore.assignee}
-                  </p>
-                </div>
+            <div className="rounded-xl bg-[#f8faf6] p-4">
+              <p className="text-xs text-[#7c8e80]">
+                Overdue
+              </p>
+              <p className="mt-2 text-2xl font-bold text-[#334739]">
+                {summary.chores.overdue}
+              </p>
+            </div>
 
-                <span className="shrink-0 rounded-lg bg-white px-3 py-2 text-xs font-medium text-[#7c8e80]">
-                  {chore.due}
-                </span>
-              </div>
-            ))}
+            <div className="rounded-xl bg-[#f8faf6] p-4">
+              <p className="text-xs text-[#7c8e80]">
+                Completed in last 7 days
+              </p>
+              <p className="mt-2 text-2xl font-bold text-[#334739]">
+                {summary.chores.completedThisWeek}
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Shopping List */}
+        {/* Shopping Overview */}
         <div className="rounded-2xl border border-[#edf0e9] bg-white p-6 shadow-sm">
           <SectionTitle
-            title="Shopping List"
+            title="Shopping Overview"
             href="/shopping"
           />
 
           <div className="space-y-3">
-            {shopping.map((item) => (
-              <div
-                key={item.name}
-                className="flex items-center gap-3 rounded-xl bg-[#f8faf6] p-4"
-              >
-                {item.purchased ? (
-                  <CheckCircle2
-                    size={21}
-                    className="shrink-0 text-[#6c9b73]"
-                  />
-                ) : (
-                  <Circle
-                    size={21}
-                    className="shrink-0 text-[#b2bfb1]"
-                  />
-                )}
+            <div className="flex items-center justify-between rounded-xl bg-[#f8faf6] p-4">
+              <span className="text-sm font-semibold text-[#334739]">
+                Items on your list
+              </span>
 
-                <div className="min-w-0 flex-1">
-                  <p
-                    className={`text-sm font-semibold ${
-                      item.purchased
-                        ? "text-[#9ba79c] line-through"
-                        : "text-[#334739]"
-                    }`}
-                  >
-                    {item.name}
-                  </p>
+              <span className="text-lg font-bold text-[#334739]">
+                {summary.shopping.total}
+              </span>
+            </div>
 
-                  <p className="mt-1 text-xs text-[#93a096]">
-                    {item.category}
-                  </p>
-                </div>
+            <div className="flex items-center justify-between rounded-xl bg-[#fff8ee] p-4">
+              <span className="text-sm font-semibold text-[#8d6d41]">
+                Still needed
+              </span>
 
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-medium ${
-                    item.purchased
-                      ? "bg-[#e9f2e6] text-[#658b6a]"
-                      : "bg-[#fff0dc] text-[#b6874d]"
-                  }`}
-                >
-                  {item.purchased
-                    ? "Purchased"
-                    : "Needed"}
-                </span>
-              </div>
-            ))}
+              <span className="text-lg font-bold text-[#8d6d41]">
+                {summary.shopping.needed}
+              </span>
+            </div>
+
+            <Link
+              href="/shopping"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#64886a] hover:text-[#355b3e]"
+            >
+              Open shopping list
+              <ArrowRight size={15} />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Activity and Expense Overview */}
+      {/* Activity and Expenses */}
       <section className="grid gap-6 xl:grid-cols-3">
-
         {/* Recent Activity */}
         <div className="rounded-2xl border border-[#edf0e9] bg-white p-6 shadow-sm xl:col-span-2">
           <div className="mb-5 flex items-center gap-2">
@@ -348,29 +397,36 @@ export default function DashboardPage() {
             </h2>
           </div>
 
-          <div className="space-y-5">
-            {activities.map((activity) => (
-              <div
-                key={activity.text}
-                className="flex items-start gap-3"
-              >
-                <div className="mt-1 size-2 shrink-0 rounded-full bg-[#8db497]" />
+          {recentActivity.length === 0 ? (
+            <p className="rounded-xl bg-[#f8faf6] p-4 text-sm text-[#7c8e80]">
+              No recent activity yet. Your household updates
+              will appear here.
+            </p>
+          ) : (
+            <div className="space-y-5">
+              {recentActivity.map((activity) => (
+                <div
+                  key={`${activity.kind}-${activity.itemId}-${activity.occurredAt}`}
+                  className="flex items-start gap-3"
+                >
+                  <div className="mt-1.5 size-2 shrink-0 rounded-full bg-[#8db497]" />
 
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-[#405446]">
-                    {activity.text}
-                  </p>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-[#405446]">
+                      {activityDescription(activity)}
+                    </p>
 
-                  <p className="mt-1 text-xs text-[#98a49a]">
-                    {activity.time}
-                  </p>
+                    <p className="mt-1 text-xs text-[#98a49a]">
+                      {activityTime(activity.occurredAt)}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Expense Overview */}
+        {/* Shared Expenses */}
         <div className="rounded-2xl bg-[#eaf0e5] p-6">
           <div className="mb-5 inline-flex size-12 items-center justify-center rounded-2xl bg-white/70 text-[#64856a]">
             <ReceiptText size={24} />
@@ -383,7 +439,7 @@ export default function DashboardPage() {
           <p className="mt-3 text-sm leading-7 text-[#718674]">
             Keep shared spending transparent and fair.
             Track what everyone paid and settle balances
-            without the awkward conversations.
+            together.
           </p>
 
           <div className="mt-6 rounded-xl bg-white/70 p-4">
@@ -391,16 +447,9 @@ export default function DashboardPage() {
               This month&apos;s shared spending
             </p>
 
-            <div className="mt-2 flex items-center gap-2">
-              <p className="text-2xl font-bold text-[#35563d]">
-                $248.50
-              </p>
-
-              <TrendingUp
-                size={19}
-                className="text-[#6b9a74]"
-              />
-            </div>
+            <p className="mt-2 text-2xl font-bold text-[#35563d]">
+              {money(summary.expenses.thisMonthCents)}
+            </p>
           </div>
 
           <Link
@@ -413,7 +462,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* Friendly Footer */}
+      {/* Footer */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e6ebe3] pt-6">
         <div className="flex items-center gap-2 text-xs text-[#9ba79c]">
           <CalendarDays size={15} />
@@ -421,7 +470,7 @@ export default function DashboardPage() {
         </div>
 
         <p className="text-xs text-[#9ba79c]">
-          Preview mode — sample household data
+          Live household data
         </p>
       </div>
     </div>
