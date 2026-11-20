@@ -1,13 +1,16 @@
-import { redirect } from "next/navigation";
+"use client";
 
+import {
+  useCurrentUser,
+  useHouseholdMembers,
+} from "@/components/auth/current-user-provider";
 import { HouseholdSettings } from "@/components/household/household-settings";
-import { getCurrentUser, getHouseholdMembers } from "@/lib/auth/current-user";
 
-export default async function HouseholdPage() {
-  const user = await getCurrentUser();
-  if (!user?.household) redirect("/onboarding");
-
-  const members = await getHouseholdMembers();
+// The (app) layout already loaded the user and members (and guarantees a
+// household), so this page reads them from context instead of fetching again.
+export default function HouseholdPage() {
+  const user = useCurrentUser();
+  const members = useHouseholdMembers();
 
   return (
     <HouseholdSettings
