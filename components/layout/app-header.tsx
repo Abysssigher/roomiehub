@@ -289,7 +289,7 @@ function NotificationsMenu() {
   }, [open]);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="sm:relative">
       <button
         type="button"
         aria-label="Notifications"
@@ -305,7 +305,7 @@ function NotificationsMenu() {
         <div
           role="dialog"
           aria-label="Recent household activity"
-          className="absolute right-0 top-12 z-50 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[#e9ede5] bg-white shadow-xl"
+          className="absolute right-4 top-20 z-50 w-[calc(100%-2rem)] max-w-[22rem] overflow-hidden rounded-2xl border border-[#e9ede5] bg-white shadow-xl sm:right-0 sm:top-12 sm:w-[22rem]"
         >
           <div className="flex items-center justify-between border-b border-[#edf0e9] px-5 py-4">
             <div>

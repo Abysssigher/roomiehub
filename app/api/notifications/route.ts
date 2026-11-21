@@ -1,8 +1,12 @@
 
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { getRecentActivity } from "@/lib/db/dashboard";
 
 export async function GET() {
+  // Wait for a request before reading session cookies. Keep this outside the
+  // catch so Next.js can stop prerendering without logging a false API failure.
+  await connection();
+
   try {
     const activities = await getRecentActivity(8);
 
